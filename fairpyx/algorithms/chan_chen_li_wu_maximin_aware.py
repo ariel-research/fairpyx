@@ -42,20 +42,23 @@ def divide_and_choose_for_three(alloc: AllocationBuilder, explanation_logger: Ex
     >>> partition_4items  
     {'Alice': [0], 'Bob': [2, 3], 'Claire': [1]}
 
-    step 4-I allocation ok:
-    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [2,2,6,7], "Bob": [5,7,3,5], "Claire":[2,2,2,2]})
-    >>> partition_4items['Claire']
-    [2]
+    In the step-4 examples below, Claire's valuations [1,3,3,2] have a unique leximin 3-partition,
+    [[0,3],[1],[2]], so the branch that is tested does not depend on how the solver breaks ties.
 
-    step 4-II allocation ok:
-    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [2,4,6,7], "Bob": [5,7,3,5], "Claire":[2,2,2,2]})
-    >>> partition_4items['Claire']
-    [2]
+    step 4-I allocation ok (both second favorites are significant):
+    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [2,2,6,7], "Bob": [5,7,3,5], "Claire":[1,3,3,2]})
+    >>> partition_4items
+    {'Alice': [2], 'Bob': [1], 'Claire': [0, 3]}
 
-    step 4-II allocation ok:
-    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [5,7,3,5], "Bob": [2,4,6,7], "Claire":[2,2,2,2]})
-    >>> partition_4items['Bob']
-    [3]
+    step 4-II allocation ok (Alice's second favorite is not significant, so Alice re-partitions):
+    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [2,4,6,7], "Bob": [5,7,3,5], "Claire":[1,3,3,2]})
+    >>> partition_4items
+    {'Alice': [3], 'Bob': [0, 2], 'Claire': [1]}
+
+    step 4-II allocation ok (Bob's second favorite is not significant, so Bob re-partitions):
+    >>> partition_4items = divide(divide_and_choose_for_three, valuations={"Alice": [5,7,3,5], "Bob": [2,4,6,7], "Claire":[1,3,3,2]})
+    >>> partition_4items
+    {'Alice': [0, 2], 'Bob': [3], 'Claire': [1]}
     """
     TEXT = {
         "algorithm_starts": {
