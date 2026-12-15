@@ -347,13 +347,25 @@ class AllocationBuilder:
     def remove_item(self, agent:any, item:any):
         """
         Remove the item from the agent's bundle.
+        Restore an exhausted agent only if both capacity and target weight allow more items.
         """
         if self.allow_multiple_copies:
             self.bundles[agent].remove(item)
         else:
             self.bundles[agent].discard(item)
-        self.remaining_agent_capacities[agent] += 1
-        self.remaining_agent_target_weights[agent] += self.instance.item_weight(item)
+        if agent in self.remaining_agent_capacities:
+            self.remaining_agent_capacities[agent] += 1
+            self.remaining_agent_target_weights[agent] += self.instance.item_weight(item)
+        else:
+            # Exhausted agents have lost both counters. Recover them from the
+            # remaining bundle, including any weight beyond the target.
+            bundle = self.bundles[agent]
+            capacity = self.instance.agent_capacity(agent) - len(bundle)
+            target_weight = self.instance.agent_target_weight(agent) - sum(
+                self.instance.item_weight(remaining_item) for remaining_item in bundle)
+            if capacity > 0 and target_weight > 0:
+                self.remaining_agent_capacities[agent] = capacity
+                self.remaining_agent_target_weights[agent] = target_weight
         self.remaining_item_capacities[item] = self.remaining_item_capacities.get(item, 0) + 1
         if self.instance.agents_category_capacities is not None:
             self.agents_category_capacities[agent][self.instance.item_categories[item]] += 1
