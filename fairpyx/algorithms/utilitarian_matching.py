@@ -47,7 +47,7 @@ def utilitarian_matching(alloc: AllocationBuilder):
         item_capacity=instance.item_capacity,
         agents=instance.agents,
         agent_capacity=instance.agent_capacity,
-        agent_item_value=instance.agent_item_value))
+        agent_item_value=alloc.effective_value))   # -infinity for conflicts, so no edge is added
 
 
 utilitarian_matching.logger = logger
